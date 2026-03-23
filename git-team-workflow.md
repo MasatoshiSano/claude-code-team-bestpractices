@@ -2,6 +2,55 @@
 
 ---
 
+## PHASE 0: Issueで「何をやるか」を管理する
+
+Issueとは「タスク・バグ・要望」を記録するチケットのこと。
+**コードを書く前に必ずIssueを作る**のがチーム開発のルール。
+
+**GitHub画面でIssueを作成する:**
+```
+1. GitHubリポジトリの「Issues」タブを開く
+2. 「New issue」ボタンをクリック
+3. タイトルと内容を書いて「Submit new issue」
+   → Issue番号（例: #12）が自動で振られる
+```
+
+**コマンドで作成する:**
+```bash
+# Issueを作成する
+gh issue create \
+  --title "メールアドレスのバリデーションを追加する" \
+  --body "## 背景
+現在、不正なメールアドレスでも登録できてしまう。
+
+## やること
+- validateEmail()関数を実装する
+- 既存のvalidateUser()に組み込む
+- エラーメッセージを日本語にする"
+
+# Issueの一覧を見る
+gh issue list
+
+# 特定のIssueの詳細を見る（番号を指定）
+gh issue view 12
+```
+
+**Issueを使うメリット:**
+```
+・「誰が・何を・なぜやるか」がチーム全員に見える
+・ブランチ名やPRにIssue番号を付けると自動でリンクされる
+・マージ時に「Closes #12」と書くとIssueが自動でクローズされる
+```
+
+**Issue番号をブランチ名に入れる（推奨）:**
+```bash
+# Issue #12 の作業なら、ブランチ名に番号を入れる
+git checkout -b feature/12-add-email-validation
+#                     ↑ Issue番号を入れると追跡しやすい
+```
+
+---
+
 ## PHASE 1: リーダーが土台を作る
 
 ```bash
@@ -206,24 +255,28 @@ git branch -d feature/add-email-validation
 ## 全体のまとめ
 
 ```
-リーダー:
+【起点】Issue作成:
+  gh issue create               ← 「何をやるか」を登録
+
+リーダー（初回のみ）:
   git init → git add → git commit → git push（main）
 
-メンバー参加:
+メンバー参加（初回のみ）:
   git clone
 
-メンバー開発:
-  git checkout -b feature/xxx  ← ブランチを作る
+メンバー開発（毎回）:
+  gh issue create               ← まずIssueを作る（#12 など）
+  git checkout -b feature/12-xxx ← Issue番号をブランチ名に入れる
   （コードを書く）
   git add → git commit          ← 変更を記録
   git push                      ← GitHubに送る
-  gh pr create                  ← PR申請
+  gh pr create（"Closes #12"を本文に書く） ← PR申請＆Issueと紐付け
 
 リーダーレビュー:
   gh pr view → コメント → Approve
 
 マージ:
-  gh pr merge                   ← mainに取り込む
+  gh pr merge                   ← mainに取り込む＆Issue自動クローズ
 
 全員更新:
   git checkout main
